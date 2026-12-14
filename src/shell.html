@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2d42">
+<title>Molly &amp; Jonathan: The Crab-Leg Grudge</title>
+<meta name="claude:search" content="A handheld-style top-down adventure game in a four-shade green palette. Two heroes explore a beach world, sword-fight crab soldiers, solve lighthouse puzzles and fish, bake and dig for pirate treasure. Plays with keyboard or on-screen touch buttons. A retro action-adventure RPG.">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #2b2d42; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: system-ui, sans-serif; color: #e0f8d0; }
+  #shell { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); }
+  #bezel { background: #555a70; padding: 10px 10px 6px; border-radius: 10px 10px 28px 10px; box-shadow: 0 4px 0 #1b1c2b; margin-top: 10px; }
+  #screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: #e0f8d0; }
+  #brand { font: italic bold 11px system-ui, sans-serif; color: #c9cbe0; letter-spacing: 1px; margin-top: 4px; text-align: left; }
+  #controls { display: none; width: 100%; max-width: 480px; flex: 1; position: relative; margin-top: 8px; }
+  .touch #controls { display: block; }
+  #dpad { position: absolute; left: 4%; top: 12%; width: 42vw; max-width: 170px; aspect-ratio: 1; touch-action: none; }
+  #dpad .arm { position: absolute; background: #1b1c2b; border-radius: 4px; }
+  #dpad .h { left: 0; right: 0; top: 33%; height: 34%; }
+  #dpad .v { top: 0; bottom: 0; left: 33%; width: 34%; }
+  #dpad .dot { position: absolute; left: 42%; top: 42%; width: 16%; height: 16%; border-radius: 50%; background: #34364d; }
+  .btn { position: absolute; border-radius: 50%; background: #9c2350; color: #f3d9e3; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #5e1330; touch-action: none; font-size: 20px; }
+  .btn.on, .pill.on { transform: translateY(2px); box-shadow: 0 1px 0 #5e1330; filter: brightness(1.2); }
+  #bA { right: 4%; top: 10%; width: 19vw; height: 19vw; max-width: 78px; max-height: 78px; }
+  #bB { right: 27%; top: 26%; width: 19vw; height: 19vw; max-width: 78px; max-height: 78px; }
+  .pill { position: absolute; bottom: 14%; width: 70px; height: 22px; border-radius: 11px; background: #1b1c2b; color: #c9cbe0; font-size: 10px; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  #bSel { left: calc(50% - 80px); } #bStart { left: calc(50% + 10px); }
+  #help { font-size: 12px; color: #c9cbe0; margin-top: 10px; text-align: center; line-height: 1.6; }
+  .touch #help { display: none; }
+  #help b { color: #fff; }
+  #mute, #colorBtn { background: #1b1c2b; color: #c9cbe0; border: 0; border-radius: 10px; padding: 4px 10px; font-size: 11px; margin-top: 8px; cursor: pointer; }
+  /* Remastered (hd) style: full-screen landscape, ghost controls */
+  .hd body { background: #0e1a2b; }
+  .hd #shell { padding: 0; justify-content: center; }
+  .hd #bezel { background: none; padding: 0; margin: 0; box-shadow: none; border-radius: 0; }
+  .hd #brand { display: none; }
+  .hd #screen { image-rendering: auto; border-radius: 6px; }
+  .hd #help { display: none; }
+  .touch.hd #controls { position: fixed; inset: 0; max-width: none; margin: 0; pointer-events: none; opacity: .28; }
+  .touch.hd #controls > * { pointer-events: auto; }
+  .touch.hd #dpad { left: max(3vw, env(safe-area-inset-left)); top: auto; bottom: 7vh; width: 41vh; max-width: 240px; }
+  .touch.hd .btn { box-shadow: none; background: #fff; color: #000; }
+  .touch.hd #dpad .arm { background: #fff; } .touch.hd #dpad .dot { background: #888; }
+  .touch.hd #bA { right: max(3vw, env(safe-area-inset-right)); top: auto; bottom: 24vh; width: 18.5vh; height: 18.5vh; max-width: none; max-height: none; }
+  .touch.hd #bB { right: calc(max(3vw, env(safe-area-inset-right)) + 20.5vh); top: auto; bottom: 7vh; width: 18.5vh; height: 18.5vh; max-width: none; max-height: none; }
+  .touch.hd .pill { bottom: auto; top: max(3vh, env(safe-area-inset-top)); background: #fff; color: #000; }
+  .touch.hd #bSel { left: max(3vw, env(safe-area-inset-left)); } .touch.hd #bStart { left: auto; right: max(3vw, env(safe-area-inset-right)); }
+  .touch.hd .on { opacity: 1; }
+  #rotate { display: none; position: fixed; inset: 0; background: #0e1a2b; color: #f8f8f0; z-index: 9; flex-direction: column; align-items: center; justify-content: center; font: 600 18px ui-rounded, system-ui, sans-serif; text-align: center; gap: 14px; }
+  #rotate .ph { width: 40px; height: 70px; border: 4px solid #f0c860; border-radius: 8px; animation: tilt 2s ease-in-out infinite; }
+  @keyframes tilt { 0%,30% { transform: rotate(0) } 60%,100% { transform: rotate(-90deg) } }
+  .touch.hd.portrait #rotate { display: flex; }
+</style>
+</head>
+<body>
+<div id="rotate"><div class="ph"></div>Turn your phone sideways<br><small style="opacity:.7">Remastered plays in landscape</small></div>
+<div id="shell">
+  <div id="bezel">
+    <canvas id="screen" width="160" height="144"></canvas>
+    <div id="brand">DELP BOY</div>
+  </div>
+  <div id="help">
+    <b>Arrows / WASD</b> move &nbsp; <b>Z / Space</b> sword &amp; talk &nbsp; <b>X</b> item<br>
+    <b>Enter</b> menu &nbsp; <b>Shift</b> swap Molly &amp; Jonathan &nbsp; <b>M</b> mute &nbsp; <b>C</b> style
+    <br><button id="mute" onclick="AUDIO.unlock();AUDIO.toggleMute()">SOUND ON</button> <button id="colorBtn" class="mutebtn" onclick="cycleStyle()">CHANGE STYLE</button>
+  </div>
+  <div id="controls">
+    <div id="dpad"><div class="arm h"></div><div class="arm v"></div><div class="dot"></div></div>
+    <div class="btn" id="bB" data-btn="b">B</div>
+    <div class="btn" id="bA" data-btn="a">A</div>
+    <div class="pill" id="bSel" data-btn="select">SELECT</div>
+    <div class="pill" id="bStart" data-btn="start">START</div>
+  </div>
+</div>
+<script>
+(function () {
+  const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  if (isTouch) document.documentElement.classList.add('touch');
+  addEventListener('touchstart', () => document.documentElement.classList.add('touch'), { once: true });
+  function fit() {
+    const r = document.documentElement, c = document.getElementById('screen');
+    r.classList.toggle('portrait', innerHeight > innerWidth);
+    const touch = r.classList.contains('touch');
+    if (r.classList.contains('hd')) {
+      const s = Math.min(innerWidth / 160, innerHeight / 144);
+      c.style.width = Math.floor(160 * s) + 'px'; c.style.height = Math.floor(144 * s) + 'px';
+      return;
+    }
+    const availW = innerWidth - 36, availH = innerHeight * (touch ? 0.55 : 0.8) - 30;
+    let s = Math.min(availW / 160, availH / 144);
+    if (s >= 2) s = Math.floor(s * 2) / 2;
+    c.style.width = Math.floor(160 * s) + 'px'; c.style.height = Math.floor(144 * s) + 'px';
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', fit); setTimeout(fit, 50); fit();
+  window.__fit = fit;
+})();
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
